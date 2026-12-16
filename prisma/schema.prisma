@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -64,7 +64,7 @@ model Protocol {
   citizenId   String?
   userId      String?
   organ       String   // Ministério ou Órgão de destino
-  subject     String
+  subject     String   @db.Text
   status      String   @default("EM_ANALISE") // EM_ANALISE, DEFERIDO, INDEFERIDO, CONCLUIDO
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -85,7 +85,7 @@ model CourtProcess {
   court         String   // Tribunal Regional de Bissau, Supremo Tribunal, etc.
   plaintiff     String   // Autor
   defendant     String   // Réu
-  subject       String
+  subject       String   @db.Text
   status        String   @default("DISTRIBUIDO") // DISTRIBUIDO, INSTRUCAO, JULGADO
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -98,8 +98,8 @@ model HealthRecord {
   citizenId   String
   doctorName  String
   hospital    String   // Hospital Nacional Simão Mendes, etc.
-  diagnosis   String
-  treatment   String?
+  diagnosis   String   @db.Text
+  treatment   String?  @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -131,7 +131,7 @@ model FinancialTransaction {
   accountId      String
   type           String           // TRANSFER, QR_PAYMENT, DEPOSIT, WITHDRAWAL
   amountFCFA     Decimal          @db.Decimal(18, 2)
-  qrCodePayload  String?
+  qrCodePayload  String?          @db.Text
   status         String           @default("COMPLETED")
   createdAt      DateTime         @default(now())
 
@@ -212,8 +212,8 @@ model ClimateAlert {
   title            String
   severity         String
   region           String
-  messagePt        String
-  messageCrioulo   String
+  messagePt        String   @db.Text
+  messageCrioulo   String   @db.Text
   active           Boolean  @default(true)
   createdAt        DateTime @default(now())
 
@@ -226,7 +226,7 @@ model OpenDataset {
   title       String
   organ       String
   category    String
-  formats     String[]
+  formats     Json
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
