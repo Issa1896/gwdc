@@ -25,10 +25,8 @@ import type {
   VeiculoStatus,
 } from "@/data/transport/types";
 
-interface ApiEnvelope<T> {
-  success: boolean;
-  data?: T;
-  error?: { code: string; message: string };
+interface ApiErrorEnvelope {
+  error?: { code?: string; message?: string };
 }
 
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
@@ -41,11 +39,11 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<{ ok: true;
       },
       credentials: "include",
     });
-    const json = (await res.json()) as ApiEnvelope<T>;
-    if (!res.ok || !json.success || !json.data) {
-      return { ok: false, error: json.error?.message || `Erro HTTP ${res.status}` };
+    const json = (await res.json()) as T & ApiErrorEnvelope;
+    if (!res.ok || json?.error) {
+      return { ok: false, error: json?.error?.message || `Erro HTTP ${res.status}` };
     }
-    return { ok: true, data: json.data };
+    return { ok: true, data: json as T };
   } catch {
     return { ok: false, error: "Falha de comunicação com o servidor GW Transport." };
   }

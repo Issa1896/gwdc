@@ -137,12 +137,13 @@ export default function ChatbotConfigPage() {
         body: JSON.stringify({ message: testInput }),
       });
       const json = (await res.json()) as {
-        success: boolean;
-        data?: { reply: string; mode: string; warning?: string };
+        reply?: string;
+        mode?: string;
+        warning?: string;
       };
-      if (json.success && json.data) {
-        setTestReply(json.data.warning ? `${json.data.reply}\n\n⚠️ ${json.data.warning}` : json.data.reply);
-        setTestMode(json.data.mode);
+      if (res.ok && json.reply) {
+        setTestReply(json.warning ? `${json.reply}\n\n⚠️ ${json.warning}` : json.reply);
+        setTestMode(json.mode ?? "awaiting_api_key");
       }
     } finally {
       setTesting(false);

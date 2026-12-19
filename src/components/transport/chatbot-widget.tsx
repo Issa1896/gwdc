@@ -70,23 +70,29 @@ export function TransportChatbotWidget() {
         }),
       });
       const json = (await res.json()) as {
-        success: boolean;
-        data?: { reply: string; mode: "live_api" | "awaiting_api_key"; warning?: string };
+        reply?: string;
+        mode?: "live_api" | "awaiting_api_key";
+        warning?: string;
+        error?: { message?: string };
       };
-      if (json.success && json.data) {
+      if (res.ok && json.reply) {
         setMessages((prev) => [
           ...prev,
           {
             id: `a-${Date.now()}`,
             role: "assistant",
-            content: json.data!.warning ? `${json.data!.reply}\n\n⚠️ ${json.data!.warning}` : json.data!.reply,
-            mode: json.data!.mode,
+            content: json.warning ? `${json.reply}\n\n⚠️ ${json.warning}` : json.reply!,
+            mode: json.mode,
           },
         ]);
       } else {
         setMessages((prev) => [
           ...prev,
-          { id: `e-${Date.now()}`, role: "assistant", content: "Não foi possível processar sua mensagem agora." },
+          {
+            id: `e-${Date.now()}`,
+            role: "assistant",
+            content: json.error?.message || "Não foi possível processar sua mensagem agora.",
+          },
         ]);
       }
     } catch {

@@ -25,7 +25,8 @@ export function useTransportPath() {
 
   const to = (subpath = "") => {
     const normalized = !subpath || subpath === "/" ? "" : subpath.startsWith("/") ? subpath : `/${subpath}`;
-    if (isSubdomain) {
+    const activeSubdomain = isSubdomain || detectTransportSubdomain();
+    if (activeSubdomain) {
       return normalized || "/";
     }
     return `${TRANSPORT_PATH_PREFIX}${normalized}`;
