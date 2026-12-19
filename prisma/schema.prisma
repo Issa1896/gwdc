@@ -412,3 +412,34 @@ model TransportChatbotConfig {
 
   @@map("transport_chatbot_configs")
 }
+
+// --------------------------------------------------------
+// 8. BLOG INSTITUCIONAL & NOTÍCIAS (CMS GWDC)
+// --------------------------------------------------------
+
+model BlogPost {
+  id             String    @id @default(uuid())
+  slug           String    @unique
+  title          String
+  excerpt        String    @db.Text
+  content        String    @db.LongText
+  category       String    @default("Notícias")
+  tags           Json
+  coverImage     String?   @db.LongText
+  authorName     String    @default("Redação GW Digital Company")
+  authorRole     String    @default("Comunicação Institucional")
+  readTime       String    @default("4 min")
+  status         String    @default("PUBLISHED") // DRAFT, PUBLISHED, ARCHIVED
+  featured       Boolean   @default(false)
+  seoTitle       String?
+  seoDescription String?   @db.Text
+  views          Int       @default(0)
+  publishedAt    DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([category])
+  @@index([featured])
+  @@map("blog_posts")
+}

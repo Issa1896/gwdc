@@ -54,7 +54,26 @@ export const metadata: Metadata = {
     description: "Conectando pessoas, transformando ideias — Plataforma Digital da Guiné-Bissau.",
     images: ["/images/gwdc-og.png"],
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  alternates: {
+    canonical: "/",
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
 };
 
 export const viewport: Viewport = {
@@ -66,11 +85,53 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Rota raiz: layout global com tipografia, tema e assistente de IA em todas as páginas e produtos. */
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://gwdigitalcompany.com/#organization",
+      name: "GW Digital Company",
+      alternateName: "GWDC",
+      url: "https://gwdigitalcompany.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://gwdigitalcompany.com/images/gwdc-logo.png",
+      },
+      description:
+        "Conectando pessoas, transformando ideias. Plataforma digital da Guiné-Bissau para Governo Digital, FinTech, Educação, Saúde, Mobilidade (GW Transport) e IA.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Bissau",
+        addressCountry: "GW",
+      },
+      sameAs: ["https://transportes.gwdigitalcompany.com"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://gwdigitalcompany.com/#website",
+      url: "https://gwdigitalcompany.com",
+      name: "GW Digital Company",
+      inLanguage: "pt-GW",
+      publisher: { "@id": "https://gwdigitalcompany.com/#organization" },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: "https://gwdigitalcompany.com/blog?q={search_term_string}",
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
+/** Rota raiz: layout global com tipografia, tema, SEO estruturado (JSON-LD) e assistente de IA. */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt" suppressHydrationWarning className={`${inter.variable} ${sora.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
+        />
         <ThemeProvider>
           <AiAssistantProvider>{children}</AiAssistantProvider>
         </ThemeProvider>

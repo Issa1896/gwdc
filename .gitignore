@@ -35,3 +35,4 @@ pnpm-debug.log*
 
 # Dados locais
 data/*.json
+.gwdc-blog-posts.json
