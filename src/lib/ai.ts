@@ -24,9 +24,23 @@ export function translate(text: string, target: "pt" | "fr" | "crioulo"): string
   const dictionary: Record<string, string> = {
     "bem-vindo": target === "crioulo" ? "ben-vindu" : "bienvenue",
     "bom dia": target === "crioulo" ? "bon dia" : "bonjour",
+    "boa tarde": target === "crioulo" ? "boa tardi" : "bon après-midi",
+    "boa noite": target === "crioulo" ? "boa noiti" : "bonsoir",
+    "obrigado": target === "crioulo" ? "obrigadu / djarama" : "merci",
     "saúde": target === "crioulo" ? "salude" : "santé",
     "educação": target === "crioulo" ? "edukason" : "éducation",
     "cidadão": target === "crioulo" ? "sidadaun" : "citoyen",
+    "dinheiro": target === "crioulo" ? "dinheru" : "argent",
+    "governo": target === "crioulo" ? "guvernu" : "gouvernement",
+    "hospital": target === "crioulo" ? "ospital" : "hôpital",
+    "escola": target === "crioulo" ? "skola" : "école",
+    "justiça": target === "crioulo" ? "justisa" : "justice",
+    "transporte": target === "crioulo" ? "transporti" : "transport",
+    "barco": target === "crioulo" ? "barku" : "bateau",
+    "bilhete": target === "crioulo" ? "bilieti" : "billet",
+    "mercado": target === "crioulo" ? "fera" : "marché",
+    "pagamento": target === "crioulo" ? "pagamentu" : "paiement",
+    "soberana": target === "crioulo" ? "soberanu" : "souveraine",
   };
   let result = text;
   for (const [key, value] of Object.entries(dictionary)) {

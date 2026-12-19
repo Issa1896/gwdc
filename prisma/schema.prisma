@@ -232,3 +232,183 @@ model OpenDataset {
 
   @@map("open_datasets")
 }
+
+// --------------------------------------------------------
+// 7. MOBILIDADE NACIONAL & BILHETAGEM (GW Transport)
+// Subdomínio dedicado: transportes.gwdigitalcompany.com
+// --------------------------------------------------------
+
+enum TransportUserRole {
+  SUPER_ADMIN
+  ADMIN_OPERADOR
+  FISCAL_EMBARQUE
+  MOTORISTA
+  PASSAGEIRO
+}
+
+model TransportUser {
+  id             String            @id @default(uuid())
+  name           String
+  email          String            @unique
+  phone          String
+  documentNumber String?
+  companyName    String?
+  passwordHash   String
+  role           TransportUserRole @default(PASSAGEIRO)
+  status         String            @default("ativo") // ativo, pendente, suspenso
+  lastLoginAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  tickets        TransportTicket[]
+
+  @@index([role])
+  @@index([status])
+  @@map("transport_users")
+}
+
+model TransportRoute {
+  id                 String             @id @default(uuid())
+  code               String             @unique // ex: RT-BS-BF
+  origem             String
+  destino            String
+  modalidade         String             // rodoviario, maritimo, urbano
+  operadora          String
+  distanciaKm        Int
+  duracaoEstimada    String
+  precoFCFA          Int
+  precoExecutivoFCFA Int
+  horarios           String[]
+  paradas            String[]
+  diasOperacao       String             @default("Diário")
+  status             String             @default("ativa") // ativa, suspensa, manutencao
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  vehicles           TransportVehicle[]
+  tickets            TransportTicket[]
+
+  @@index([modalidade])
+  @@index([status])
+  @@map("transport_routes")
+}
+
+model TransportDriver {
+  id                String             @id @default(uuid())
+  fullName          String
+  licenseNumber     String             @unique
+  licenseCategory   String             // Carta Pesados D, Capitão Costeiro, Marinheiro
+  phone             String
+  email             String?
+  rating            Decimal            @default(4.8) @db.Decimal(3, 2)
+  completedTrips    Int                @default(0)
+  status            String             @default("ativo") // ativo, em_viagem, folga, suspenso
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  vehicles          TransportVehicle[]
+
+  @@index([status])
+  @@map("transport_drivers")
+}
+
+model TransportVehicle {
+  id               String           @id @default(uuid())
+  identificador    String           @unique // ex: GW-BUS-102, GW-NAV-007
+  nome             String
+  tipo             String           // Ônibus Interurbano, Navio de Passageiros, Ferryboat, Micro-ônibus (Toca-Toca)
+  operadora        String
+  rotaId           String?
+  driverId         String?
+  velocidadeAtual  String           @default("0 km/h")
+  proximaParada    String           @default("Terminal Central de Bissau")
+  eta              String           @default("--")
+  capacidadeTotal  Int
+  assentosOcupados Int              @default(0)
+  combustivelPct   Int              @default(85)
+  latitude         Float?
+  longitude        Float?
+  ultimaRevisao    String?
+  status           String           @default("parado_estacao") // em_transito, embarcando, parado_estacao, manutencao
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  rota             TransportRoute?  @relation(fields: [rotaId], references: [id], onDelete: SetNull)
+  driver           TransportDriver? @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([rotaId])
+  @@map("transport_vehicles")
+}
+
+model TransportTicket {
+  id                 String          @id @default(uuid())
+  numeroBilhete      String          @unique // ex: GW-BIL-88412
+  codigoValidacao    String          @unique // ex: QR-88412-GW
+  userId             String?
+  passageiroNome     String
+  passageiroBI       String
+  passageiroTelefone String
+  passageiroEmail    String?
+  rotaId             String?
+  rotaNome           String
+  modalidade         String          // rodoviario, maritimo, urbano
+  classe             String          @default("economica") // economica, executiva
+  dataViagem         String
+  horarioPartida     String
+  assento            String
+  bagagemKg          Int             @default(15)
+  precoPagoFCFA      Int
+  metodoPagamento    String          @default("orange_money") // orange_money, mtn_momo, gw_pay, dinheiro, cartao
+  referenciaPagamento String?
+  status             String          @default("confirmado") // confirmado, embarque_aberto, validado, cancelado, reembolsado
+  validadoPor        String?
+  validadoEm         DateTime?
+  dataEmissao        DateTime        @default(now())
+
+  user               TransportUser?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  rota               TransportRoute? @relation(fields: [rotaId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([rotaId, dataViagem, horarioPartida])
+  @@index([userId])
+  @@map("transport_tickets")
+}
+
+model TransportIncident {
+  id          String   @id @default(uuid())
+  code        String   @unique // ex: OCO-2026-001
+  title       String
+  description String
+  category    String   // clima_mare, atraso, manutencao, seguranca, lotacao
+  severity    String   // baixa, media, alta, critica
+  routeName   String?
+  vehicleCode String?
+  reportedBy  String
+  status      String   @default("aberto") // aberto, em_atendimento, resolvido
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([severity])
+  @@map("transport_incidents")
+}
+
+model TransportChatbotConfig {
+  id              String   @id @default("default")
+  enabled         Boolean  @default(true)
+  provider        String   @default("openai") // openai, anthropic, gemini, custom_webhook
+  endpointUrl     String   @default("https://api.openai.com/v1/chat/completions")
+  model           String   @default("gpt-4o-mini")
+  apiKeyEncrypted String?  // vazio = modo simulado pronto para receber API Key
+  whatsappEnabled Boolean  @default(false)
+  whatsappNumber  String?
+  webWidgetEnabled Boolean @default(true)
+  welcomeMessage  String
+  systemPrompt    String
+  temperature     Float    @default(0.4)
+  updatedBy       String?
+  updatedAt       DateTime @updatedAt
+
+  @@map("transport_chatbot_configs")
+}

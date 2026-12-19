@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AiAssistantProvider } from "@/components/ai/assistant";
 
 /** Tipografia da marca GWDC (Módulo 1 — Guia de Identidade Visual). */
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://gwdigital.company"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://gwdigitalcompany.com"),
   title: {
     default: "GW Digital Company — Transformação Digital da Guiné-Bissau",
     template: "%s | GW Digital Company",
@@ -25,20 +26,33 @@ export const metadata: Metadata = {
     "África Ocidental",
     "GovTech",
   ],
-  authors: [{ name: "GW Digital Company", url: "https://gwdigital.company" }],
+  authors: [{ name: "GW Digital Company", url: "https://gwdigitalcompany.com" }],
   creator: "GW Digital Company",
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "pt_GW",
     siteName: "GW Digital Company",
     title: "GW Digital Company — Transformação Digital da Guiné-Bissau",
     description:
-      "Tecnologia que transforma a Guiné-Bissau e conecta o futuro da África Ocidental.",
+      "Conectando pessoas, transformando ideias. Tecnologia que transforma a Guiné-Bissau e conecta o futuro da África Ocidental.",
+    images: [
+      {
+        url: "/images/gwdc-og.png",
+        width: 1200,
+        height: 630,
+        alt: "GW Digital Company — Conectando pessoas, transformando ideias",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "GW Digital Company",
-    description: "Tecnologia que transforma a Guiné-Bissau e conecta o futuro da África Ocidental.",
+    description: "Conectando pessoas, transformando ideias — Plataforma Digital da Guiné-Bissau.",
+    images: ["/images/gwdc-og.png"],
   },
   robots: { index: true, follow: true },
 };
@@ -52,12 +66,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Rota raiz: layout global com tipografia, tema e idioma português. */
+/** Rota raiz: layout global com tipografia, tema e assistente de IA em todas as páginas e produtos. */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt" suppressHydrationWarning className={`${inter.variable} ${sora.variable}`}>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <AiAssistantProvider>{children}</AiAssistantProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

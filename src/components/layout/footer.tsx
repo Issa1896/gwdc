@@ -49,7 +49,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
           <div>
-            <Logo className="[&_span:last-child]:text-white" />
+            <Logo variant="dark" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-navy-200">
               Tecnologia que transforma a Guiné-Bissau e conecta o futuro da África Ocidental.
               Plataforma digital nacional: Estado, empresas e cidadãos em um único ecossistema.

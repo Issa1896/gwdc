@@ -53,7 +53,7 @@ function LoginForm() {
       {/* Painel institucional */}
       <section className="relative hidden overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <Link href="/" aria-label="GW Digital Company — Início">
-          <Logo className="[&_span:last-child]:text-white" />
+          <Logo variant="dark" />
         </Link>
         <div>
           <p className="text-xs font-bold tracking-[0.25em] text-brand-300 uppercase">Ambiente de demonstração</p>

@@ -11,12 +11,12 @@ export const branding = {
   company: "GW Digital Company",
   shortName: "GWDC",
   /** Slogan oficial da marca. */
-  slogan: "Tecnologia que transforma a Guiné-Bissau e conecta o futuro da África Ocidental.",
-  sloganShort: "O futuro digital da Guiné-Bissau",
+  slogan: "Conectando pessoas, transformando ideias — tecnologia para a Guiné-Bissau e África Ocidental.",
+  sloganShort: "Conectando pessoas, transformando ideias",
   founded: 2022,
   headquarters: "Bissau, Guiné-Bissau",
   language: "Português",
-  website: "https://gwdigital.company",
+  website: "https://gwdigitalcompany.com",
 
   /** Missão. */
   mission:
